@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Manuscript summary graph</title>
+<script>
+// The dashboard's theme, before first paint: ?theme= when opened alone; framed,
+// the dashboard also sets data-theme on this document whenever it changes.
+(function () {
+  const theme = new URLSearchParams(window.location.search).get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<style>
+body { margin: 0; background: #0b0f19; color: #e2e8f0; font: 13px/1.4 system-ui, sans-serif; }
+.note { padding: 6px 12px; background: #3b2f0b; color: #facc15; }
+#wrap { position: relative; }
+#edges { position: absolute; inset: 0; pointer-events: none; }
+#cols { display: grid; grid-template-columns: repeat(8, minmax(150px, 1fr)); gap: 14px; padding: 12px; }
+.col h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; margin: 0 0 8px; }
+.node { position: relative; border: 1px solid var(--c); border-left-width: 4px; border-radius: 6px;
+  padding: 6px 8px; margin-bottom: 8px; background: #111827; cursor: pointer; }
+.node.sel { box-shadow: 0 0 0 2px var(--c); }
+.node--missing { border-style: dashed; opacity: .75; cursor: default; color: #94a3b8; }
+.phase { font-size: 11px; margin-top: 4px; }
+.tag { font-size: 10px; text-transform: uppercase; padding: 0 4px; border-radius: 3px; background: #1f2937; }
+.tag--supported { color: #10b981; } .tag--refuted { color: #f43f5e; } .tag--inconclusive { color: #facc15; }
+#detail { margin: 0 12px 12px; padding: 8px 10px; border: 1px solid #1f2937; border-radius: 6px; background: #111827; }
+#detail code { color: #93c5fd; }
+html[data-theme="light"] body { background: #f8fafc; color: #0f172a; }
+html[data-theme="light"] .note { background: #fef3c7; color: #92400e; }
+html[data-theme="light"] .col h2 { color: #475569; }
+html[data-theme="light"] .node, html[data-theme="light"] #detail { background: #ffffff; }
+html[data-theme="light"] #detail { border-color: #e2e8f0; }
+html[data-theme="light"] .node--missing { color: #64748b; }
+html[data-theme="light"] .tag { background: #e2e8f0; }
+html[data-theme="light"] .tag--inconclusive { color: #a16207; }
+html[data-theme="light"] #detail code { color: #1d4ed8; }
+</style></head><body>
+<div id="wrap"><svg id="edges"></svg><div id="cols"><section class="col"><h2 data-i18n="atlas.summaryView.topic">Topic</h2><div class="node" tabindex="0" data-id="topic" style="--c:#38bdf8">Uncertainty-aware hybrid thermal–electrical resistance estimation for sensorless FOC of induction motors</div></section><section class="col"><h2 data-i18n="atlas.summaryView.problem">Problem and pillars</h2><div class="node" tabindex="0" data-id="problem" style="--c:#f43f5e">Undetected degradation of online Rs and Rr estimates at low speed and during heating</div><div class="node" tabindex="0" data-id="pillar:C1" style="--c:#fb923c"><span class="tag" data-i18n="atlas.summaryView.pillar">pillar</span> Thermal resistance prior</div><div class="node" tabindex="0" data-id="pillar:C2" style="--c:#fb923c"><span class="tag" data-i18n="atlas.summaryView.pillar">pillar</span> Identifiability gate</div><div class="node" tabindex="0" data-id="pillar:C3" style="--c:#fb923c"><span class="tag" data-i18n="atlas.summaryView.pillar">pillar</span> Uncertainty-weighted fusion</div></section><section class="col"><h2 data-i18n="atlas.summaryView.hypothesis">Hypotheses</h2><div class="node" tabindex="0" data-id="hypothesis:H1" style="--c:#facc15">From cold start to thermal steady state on the bench, the thermally informed prior keeps the relative Rs error against a DC-measured reference below $\varepsilon_{R_s}$, including intervals in which the electrical correction is frozen</div><div class="node" tabindex="0" data-id="hypothesis:H2" style="--c:#facc15">Inside the same fusion, during low-speed steady-state intervals the internal Rr state of a gated MRAS drifts less from the Rr reference than that of an ungated MRAS, stays bounded, and re-converges faster once excitation returns</div><div class="node" tabindex="0" data-id="hypothesis:H3" style="--c:#facc15">On held-out bench runs, the nominal 90% interval for Rs reaches 90% coverage of the DC-measured Rs within a binomial tolerance, overall and separately in the low-speed and heating regimes</div><div class="node" tabindex="0" data-id="hypothesis:H4" style="--c:#facc15">At low speed and in steady state, the hybrid estimator gives lower Rr error against an Rr reference independent of its own thermal model than a neural point estimator and a classical MRAS</div></section><section class="col"><h2 data-i18n="atlas.summaryView.sota">Main SOTA</h2><div class="node node--missing" data-id="sota:missing" style="--c:#fb7185"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> the manuscript cites no reference yet<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: paper-writing (citations in paper/main.tex) over the plausibility atlas</div></div></section><section class="col"><h2 data-i18n="atlas.summaryView.math">Base and novelty math</h2><div class="node node--missing" data-id="base_concept:missing" style="--c:#94a3b8"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> no displayed equation in materials-and-methods.mm-borrowed-machinery (paper/main.tex does not exist yet)<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: paper-writing (materials-and-methods.mm-borrowed-machinery)</div></div><div class="node node--missing" data-id="novelty_concept:missing" style="--c:#10b981"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> no displayed equation in materials-and-methods.mm-proposal, no proposal equation and no declared contributions<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: paper-writing (materials-and-methods.mm-proposal) or proposal-deliberation (equations)</div></div></section><section class="col"><h2 data-i18n="atlas.summaryView.experiment">Experiments</h2><div class="node node--missing" data-id="experiment:missing" style="--c:#a855f7"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> no experiments protocol and no fact experimental-design<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: experimental-deliberation (experiments/experiments-*-vNN.md)</div></div></section><section class="col"><h2 data-i18n="atlas.summaryView.finding">Findings</h2><div class="node node--missing" data-id="finding:missing" style="--c:#22d3ee"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> no Results/discussion.json with hypotheses yet<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: proposal-implementation / experimental-implementation (Results/discussion.json)</div></div></section><section class="col"><h2 data-i18n="atlas.summaryView.conclusion">Conclusions</h2><div class="node node--missing" data-id="conclusion:missing" style="--c:#e2e8f0"><span class="tag" data-i18n="atlas.summaryView.missing">missing</span> no conclusions.concl-block-* written and no discussion summary (paper/main.tex does not exist yet)<div class="phase"><span data-i18n="atlas.summaryView.filledBy">filled by</span>: paper-writing (conclusions.concl-block-*)</div></div></section></div></div>
+<div id="detail" data-i18n="atlas.summaryView.pick">Click a node to see its detail, source and paper blocks.</div>
+<script type="application/json" id="graph-data">{"nodes": [{"detail": "Online Rs and Rr for speed-sensorless FOC of induction motors; Thermal network with learned residual, gated MRAS and uncertainty-weighted fusion", "id": "topic", "label": "Uncertainty-aware hybrid thermal–electrical resistance estimation for sensorless FOC of induction motors", "paper_blocks": [], "source": {"locator": "topic", "path": "papersmith.yaml"}, "status": {"state": "present"}, "type": "topic"}, {"detail": "Central problem of the tree.", "id": "problem", "label": "Undetected degradation of online Rs and Rr estimates at low speed and during heating", "paper_blocks": [], "source": {"locator": "planet prob (slot problem)", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "type": "problem"}, {"contribution": "cth", "detail": "Rs and Rr prediction from a lumped-parameter thermal network plus a learned residual, with its uncertainty Answers DC2: brings the thermal prediction of Rs and Rr into the parameter adaptation of the FOC, and sustains the estimate while the electrical correction is off.", "id": "pillar:C1", "label": "Thermal resistance prior", "paper_blocks": [], "source": {"locator": "pillars[0]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "type": "pillar"}, {"contribution": "cgate", "detail": "An online-measured gate that enables the electrical correction (MRAS or observer) only when the signals carry enough information, while the thermal pillar sustains the estimate when it is off Answers DC1: protects the internal state of the electrical estimator by freezing its adaptation under weak excitation, which down-weighting its output alone cannot do.", "id": "pillar:C2", "label": "Identifiability gate", "paper_blocks": [], "source": {"locator": "pillars[1]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "type": "pillar"}, {"contribution": "cfuse", "detail": "Uncertainty-weighted fusion of both sources and delivery of Rs and Rr to the FOC with a calibrated interval Answers DC3: decides the weight of each source's output and gives the controller a calibrated confidence for each resistance.", "id": "pillar:C3", "label": "Uncertainty-weighted fusion", "paper_blocks": [], "source": {"locator": "pillars[2]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "type": "pillar"}, {"detail": "From cold start to thermal steady state on the bench, the thermally informed prior keeps the relative Rs error against a DC-measured reference below $\\varepsilon_{R_s}$, including intervals in which the electrical correction is frozen", "id": "hypothesis:H1", "label": "From cold start to thermal steady state on the bench, the thermally informed prior keeps the relative Rs error against a DC-measured reference below $\\varepsilon_{R_s}$, including intervals in which the electrical correction is frozen", "paper_blocks": [], "pillar": "C1", "source": {"locator": "hypotheses[0]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "title": "Thermal prior holds Rs through heating", "type": "hypothesis"}, {"detail": "Inside the same fusion, during low-speed steady-state intervals the internal Rr state of a gated MRAS drifts less from the Rr reference than that of an ungated MRAS, stays bounded, and re-converges faster once excitation returns", "id": "hypothesis:H2", "label": "Inside the same fusion, during low-speed steady-state intervals the internal Rr state of a gated MRAS drifts less from the Rr reference than that of an ungated MRAS, stays bounded, and re-converges faster once excitation returns", "paper_blocks": [], "pillar": "C2", "source": {"locator": "hypotheses[1]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "title": "Gating protects the MRAS state", "type": "hypothesis"}, {"detail": "On held-out bench runs, the nominal 90% interval for Rs reaches 90% coverage of the DC-measured Rs within a binomial tolerance, overall and separately in the low-speed and heating regimes", "id": "hypothesis:H3", "label": "On held-out bench runs, the nominal 90% interval for Rs reaches 90% coverage of the DC-measured Rs within a binomial tolerance, overall and separately in the low-speed and heating regimes", "paper_blocks": [], "pillar": "C3", "source": {"locator": "hypotheses[2]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "title": "Calibrated Rs interval", "type": "hypothesis"}, {"detail": "At low speed and in steady state, the hybrid estimator gives lower Rr error against an Rr reference independent of its own thermal model than a neural point estimator and a classical MRAS", "id": "hypothesis:H4", "label": "At low speed and in steady state, the hybrid estimator gives lower Rr error against an Rr reference independent of its own thermal model than a neural point estimator and a classical MRAS", "paper_blocks": [], "pillar": "C3", "source": {"locator": "hypotheses[3]", "path": "proposals/research-concept-uncertainty-aware-hybrid-thermal-electrical-resistance-estim-r01.sky.json"}, "status": {"state": "present"}, "title": "Hybrid beats point estimators on Rr", "type": "hypothesis"}, {"detail": "", "id": "sota:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "paper-writing (citations in paper/main.tex) over the plausibility atlas", "reason": "the manuscript cites no reference yet", "state": "missing"}, "type": "sota"}, {"detail": "", "id": "base_concept:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "paper-writing (materials-and-methods.mm-borrowed-machinery)", "reason": "no displayed equation in materials-and-methods.mm-borrowed-machinery (paper/main.tex does not exist yet)", "state": "missing"}, "type": "base_concept"}, {"detail": "", "id": "novelty_concept:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "paper-writing (materials-and-methods.mm-proposal) or proposal-deliberation (equations)", "reason": "no displayed equation in materials-and-methods.mm-proposal, no proposal equation and no declared contributions", "state": "missing"}, "type": "novelty_concept"}, {"detail": "", "id": "experiment:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "experimental-deliberation (experiments/experiments-*-vNN.md)", "reason": "no experiments protocol and no fact experimental-design", "state": "missing"}, "type": "experiment"}, {"detail": "", "id": "finding:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "proposal-implementation / experimental-implementation (Results/discussion.json)", "reason": "no Results/discussion.json with hypotheses yet", "state": "missing"}, "type": "finding"}, {"detail": "", "id": "conclusion:missing", "label": "", "paper_blocks": [], "source": {"locator": "", "path": ""}, "status": {"phase": "paper-writing (conclusions.concl-block-*)", "reason": "no conclusions.concl-block-* written and no discussion summary (paper/main.tex does not exist yet)", "state": "missing"}, "type": "conclusion"}], "edges": [{"from": "pillar:C1", "rel": "predicts", "to": "hypothesis:H1"}, {"from": "pillar:C2", "rel": "predicts", "to": "hypothesis:H2"}, {"from": "pillar:C3", "rel": "predicts", "to": "hypothesis:H3"}, {"from": "pillar:C3", "rel": "predicts", "to": "hypothesis:H4"}, {"from": "topic", "rel": "frames", "to": "problem"}, {"from": "problem", "rel": "decomposes_into", "to": "pillar:C1"}, {"from": "problem", "rel": "decomposes_into", "to": "pillar:C2"}, {"from": "problem", "rel": "decomposes_into", "to": "pillar:C3"}], "labels": {"source": "Source", "blocks": "Blocks", "missing": "missing", "filledBy": "filled by"}}</script>
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById('graph-data').textContent);
+  const byId = new Map(data.nodes.map((n) => [n.id, n]));
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const svg = document.getElementById('edges');
+  function draw() {
+    const box = document.getElementById('wrap').getBoundingClientRect();
+    svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
+    const parts = [];
+    for (const e of data.edges) {
+      const a = document.querySelector(`.node[data-id="${CSS.escape(e.from)}"]`);
+      const b = document.querySelector(`.node[data-id="${CSS.escape(e.to)}"]`);
+      if (!a || !b) continue;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const x1 = ra.right - box.left, y1 = ra.top + ra.height / 2 - box.top;
+      const x2 = rb.left - box.left, y2 = rb.top + rb.height / 2 - box.top;
+      const color = e.verdict === 'refuted' ? '#f43f5e' : (e.verdict === 'supported' ? '#10b981' : '#475569');
+      const mid = (x1 + x2) / 2;
+      parts.push(`<path d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}" fill="none" stroke="${color}" stroke-width="1.2" opacity=".7"><title>${esc(e.rel)}</title></path>`);
+    }
+    svg.innerHTML = parts.join('');
+  }
+  function select(el) {
+    const node = byId.get(el.dataset.id);
+    if (!node || node.status.state !== 'present') return;
+    document.querySelectorAll('.node.sel').forEach((n) => n.classList.remove('sel'));
+    el.classList.add('sel');
+    const L = Object.assign({}, data.labels, window.MG_LABELS || {});
+    const blocks = (node.paper_blocks || []).map((b) => `<code>${esc(b)}</code>`).join(', ');
+    document.getElementById('detail').innerHTML = `<strong>${esc(node.label)}</strong>` +
+      (node.detail ? `<div>${esc(node.detail)}</div>` : '') +
+      `<div>${esc(L.source)}: <code>${esc(node.source.path)}</code> ${esc(node.source.locator)}</div>` +
+      (blocks ? `<div>${esc(L.blocks)}: ${blocks}</div>` : '');
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'atlas-planet-selected', key: node.id, label: node.label,
+        slot: node.type, system: { id: (node.paper_blocks || []).join(', '), title: node.source.path } }, '*');
+    }
+  }
+  document.querySelectorAll('.node').forEach((el) => {
+    el.addEventListener('click', () => select(el));
+    el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') select(el); });
+  });
+  // The cited-papers view asks to show one paper's node.
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent || !e.data || e.data.type !== 'manuscript-graph-locate') return;
+    const el = Array.from(document.querySelectorAll('.node')).find((n) => n.dataset.id === e.data.id);
+    if (!el) return;
+    select(el);
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+  });
+  window.addEventListener('resize', draw);
+  window.addEventListener('wheel', (e) => {
+    if (window.parent !== window) window.parent.postMessage({ type: 'page_scroll', deltaY: e.deltaY }, '*');
+  }, { passive: true });
+  draw();
+})();
+</script></body></html>

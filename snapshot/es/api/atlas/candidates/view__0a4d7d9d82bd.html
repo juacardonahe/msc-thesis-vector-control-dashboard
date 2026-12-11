@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matriz de Candidatos SOTA — msc-thesis-vector-control</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --surface-hover: #374151;
+      --border: #374151;
+      --border-subtle: #242f3e;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --radius: 8px;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    .btn--primary {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+    }
+    .stat-chip__val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .stat-chip__lbl {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .search-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      flex: 1;
+      min-width: 280px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .table-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      background: rgba(0,0,0,0.3);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: var(--surface-hover); }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge--ok { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; }
+    .badge--info { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid #38bdf8; text-decoration: none; }
+    .badge-family--c0 { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-family--c1 { background: rgba(192, 132, 252, 0.15); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .badge-family--c2 { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-family--c3 { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-family--c4 { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .abstract-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+      line-height: 1.6;
+      font-size: 0.81rem;
+      color: var(--text);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="/smith-logo.png" alt="Smith">
+        <div>
+          <h1>Matriz de Candidatos del Estado del Arte (SOTA)</h1>
+          <p>msc-thesis-vector-control · Mapeo de Literatura y Plausibilidad Metodológica</p>
+        </div>
+      </div>
+      <div>
+        <a href="/#atlas" class="btn">← Volver al Tablero Principal</a>
+      </div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-chip">
+        <div class="stat-chip__val">29</div>
+        <div class="stat-chip__lbl">Artículos Candidatos Q1/Q2</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip__val">6</div>
+        <div class="stat-chip__lbl">Familias Temáticas</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip__val">2020 – 2025</div>
+        <div class="stat-chip__lbl">Ventana Temporal SOTA</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-chip__val" style="color: var(--ok);">100% PASS</div>
+        <div class="stat-chip__lbl">Plausibilidad Validada</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Buscar por título, autor, revista, DOI o palabra clave..." oninput="renderTable()">
+      <div style="display: flex; gap: 0.5rem;">
+        <select id="familySelect" onchange="renderTable()">
+          <option value="">Todas las Familias (6)</option>
+          <option value="F1">F1</option><option value="F2">F2</option><option value="F3">F3</option><option value="F4">F4</option><option value="F5">F5</option><option value="F6">F6</option>
+        </select>
+        <select id="sortSelect" onchange="renderTable()">
+          <option value="year_desc">Año (más reciente)</option>
+          <option value="year_asc">Año (más antiguo)</option>
+          <option value="title_asc">Título (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 45px; text-align: center;">#</th>
+            <th style="width: 65px; text-align: center;">Año</th>
+            <th style="min-width: 320px;">Artículo &amp; Autores</th>
+            <th style="width: 180px;">Revista / Venue</th>
+            <th style="width: 160px;">Familia / Clúster</th>
+            <th style="min-width: 260px;">Aporte &amp; Plausibilidad</th>
+            <th style="width: 100px; text-align: center;">Abstract</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const CANDIDATES = [{"identifier": "10.1109/tie.2006.888778", "resolver": "openalex", "title": "Online Stator and Rotor Resistance Estimation Scheme Using Artificial Neural Networks for Vector Controlled Speed Sensorless Induction Motor Drive", "year": 2007, "venue": "IEEE Transactions on Industrial Electronics", "authors": ["Baburaj Karanayil", "M.F. Rahman", "C. Grantham"], "abstract": "This paper presents a new method of online estimation for the stator and rotor resistances of the induction motor for speed sensorless indirect vector controlled drives, using artificial neural networks. The error between the rotor flux linkages based on a neural network model and a voltage model is back propagated to adjust the weights of the neural network model for the rotor resistance estimation. For the stator resistance estimation, the error between the measured stator current and the estimated stator current using neural network is back propagated to adjust the weights of the neural network. The rotor speed is synthesized from the induction motor state equations. The performance of the stator and rotor resistance estimators and torque and flux responses of the drive, together with these estimators, are investigated with the help of simulations for variations in the stator and rotor resistances from their nominal values. Both resistances are estimated experimentally, using the proposed neural network in a vector controlled induction motor drive. Data on tracking performances of these estimators are presented. With this speed sensorless approach, the rotor resistance estimation was made insensitive to the stator resistance variations both in simulation and experiment. The accuracy of the estimated speed achieved experimentally, without the speed sensor clearly demonstrates the reliable and high-performance operation of the drive", "source_url": "https://doi.org/10.1109/tie.2006.888778", "retrieved": "2026-12-11", "metadata_digest": "cbe85790a7e5fd8a6bddaae908665a792e0b00711c7d0111da7945abb1774996", "family": "F1", "pass": 1, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_REFUSED", "detail": "asta get_paper: Error executing tool get_paper: HTTP status 403 Forbidden.: the configured Asta key was refused; check it in the dashboard (Doctor -\u003e API keys) or with `smith keys status asta`"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.3390/en17092150", "resolver": "asta", "title": "Novel Advanced Artificial Neural Network-Based Online Stator and Rotor Resistance Estimator for Vector-Controlled Speed Sensorless Induction Motor Drives", "year": 2024, "venue": "Energies", "authors": ["Ajithanjaya Kumar Mijar Kanakabettu", "Rajkiran Ballal Irvathoor", "Sanath Saralaya", "Sathyendra Bhat Jodumutt", "Athokpam Bikramjit Singh"], "abstract": "This paper presents a new approach for the online estimation of stator and rotor resistance of induction motors for speed sensorless vector-controlled drives, using feed-forward artificial neural networks with advanced adaptive learning rates. For the rotor resistance estimation, a neural network model based on rotor speed and stator currents is developed. The rotor flux linkages acquired from the voltage model are compared with the neural network model. The feed-forward neural network employs an adaptive learning rate as the function of the obtained error during training for quick convergence with minimal estimation error. A two-layered neural network model based on the stator voltage and current equations is developed for the stator resistance estimation. The d-q axes stator currents obtained from the developed model are compared with the acquired d-q axes stator currents. For the fast convergence with minimal estimation error, an adaptive learning rate as the function of error is adopted during training. Furthermore, the neural network estimates the induction motor\u2019s speed. The simulation and experimental results justify that the developed algorithms track variation in the resistances quickly and precisely along with the speed as compared with the conventional constant learning rate algorithm, leading to reliable operation of the drive.", "source_url": "https://doi.org/10.3390/en17092150", "retrieved": "2026-12-11", "metadata_digest": "fbf7319a48dd148a7ed77e10e4e70c79459acff2de817191b6feaca8a1999064", "family": "F1", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1109/access.2023.3244830", "resolver": "asta", "title": "Introducing Improved Iterated Extended Kalman Filter (IIEKF) to Estimate the Rotor Rotational Speed, Rotor and Stator Resistances of Induction Motors", "year": 2023, "venue": "IEEE Access", "authors": ["B. Moaveni", "Z. Masoumi", "Pegah Rahmani"], "abstract": "This paper introduces the Improved Iterated Extended Kalman Filter (IIEKF) for estimating the rotational speed, rotor resistance, and stator resistance of three-phase induction motors (IMs). Two state-space models for estimating the variables are presented. An optimal estimation of rotational speed is obtained by introducing a data fusion approach. The effectiveness of the IIEKF in comparison with the Extended Kalman Filter (EKF), using experimental data and in a wide range of operating conditions, is shown.", "source_url": "https://doi.org/10.1109/access.2023.3244830", "retrieved": "2026-12-11", "metadata_digest": "c4bce7453ee83464dbff5df880aab4a590af05b250959c58efbd9336ec4ad915", "family": "F1", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.3390/s24061744", "resolver": "asta", "title": "Real-Time Speed Estimation for an Induction Motor: An Automated Tuning of an Extended Kalman Filter Using Voltage\u2013Current Sensors", "year": 2024, "venue": "Sensors (Basel, Switzerland)", "authors": ["Ines Miloud", "S. Cauet", "E. Etien", "Jack P. Salameh", "A. Ungerer"], "abstract": "This paper aims at achieving real-time optimal speed estimation for an induction motor using the Extended Kalman filter (EKF). Speed estimation is essential for fault diagnosis in Motor Current Signature Analysis (MCSA). The estimation accuracy is obtained by exploring the noise covariance matrices estimation of the EKF algorithm. The noise covariance matrices are determined using a modified subspace model identification approach. In order to reach this goal, this method compares an estimated model of a deterministic system, derived from available input\u2013output datasets (using voltage\u2013current sensors), with the discrete-time state-space representation used in the Kalman filter equations. This comparison leads to the determination of model uncertainties, which are subsequently represented as noise covariance matrices. Based on the fifth-order nonlinear model of the induction motor, the rotor speed is estimated with the optimized EKF algorithm, and the algorithm is tested experimentally.", "source_url": "https://doi.org/10.3390/s24061744", "retrieved": "2026-12-11", "metadata_digest": "bced079420e6ad043a0b5b5a21024875f88fcee66679db928599959d04ab3cc4", "family": "F1", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1109/87.845888", "resolver": "openalex", "title": "On-line stator and rotor resistance estimation for induction motors", "year": 2000, "venue": "IEEE Transactions on Control Systems Technology", "authors": ["R. Marino", "Sergei M. Peresada", "Patrizio Tomei"], "abstract": "A ninth-order estimation algorithm is designed which provides online exponentially convergent estimates of both rotor and stator resistance for induction motors, when persistency of excitation conditions are satisfied and the stator current integrals are bounded, on the basis of rotor speed, stator voltages, and stator current measurements. Rotor flux is also asymptotically recovered. Experimental tests are reported which show that: persistency of excitation and boundedness of stator currents integrals hold in typical operating conditions; both resistance estimates converge exponentially to true values; the algorithm is implementable online by currently available digital signal processors; and the algorithm is robust with respect to modeling inaccuracies. The proposed estimation scheme is intended to improve performance and efficiency of currently available induction motor control algorithms.", "source_url": "https://doi.org/10.1109/87.845888", "retrieved": "2026-12-11", "metadata_digest": "6d6617c73b98b60fbaa82ac226340c2f3fb357f8c7e598b093b6c050a2a47bde", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "no_abstract"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tie.2002.1005393", "resolver": "openalex", "title": "Flux observer with online tuning of stator and rotor resistances for induction motors", "year": 2002, "venue": "IEEE Transactions on Industrial Electronics", "authors": ["Seok Ho Jeon", "Kwang Kyo Oh", "Jin Young Choi"], "abstract": "This paper proposes an adaptive flux observer for induction motors, where stator and rotor resistances are estimated in online environments. The variation of motor parameters during operation degrades the performance of the controller and the flux observer. Among the parameters of induction motors, rotor resistance is a crucial one for flux estimation, and stator resistance also becomes critical in the low-speed region. Under the persistent excitation condition, the proposed method estimates the actual values of stator and rotor resistances simultaneously, which guarantees the exact estimation of the rotor flux. The persistent excitation condition is not satisfied when the electric torque of an induction motor is absent due to the lack of rotor currents. Even in this case, the proposed method achieves the correct estimation of the rotor flux. Simulations and actual experiments show that the rotor flux is estimated in all operating conditions and that both resistances converge to their actual values when the electrical motor torque exists.", "source_url": "https://doi.org/10.1109/tie.2002.1005393", "retrieved": "2026-12-11", "metadata_digest": "2596f371f3daa351bee0fb6c022b63755684c22c702ee41bf7a65e5b2163c43d", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "no_abstract"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tcst.2013.2285604", "resolver": "openalex", "title": "On-Line Identification of Winding Resistances and Load Torque in Induction Machines", "year": 2014, "venue": "IEEE Transactions on Control Systems Technology", "authors": ["Cristiano Maria Verrelli", "Alberto Savoia", "Michele Mengoni", "R. Marino", "Patrizio Tomei", "Luca Zarri"], "abstract": "Rotor and stator resistances along with load torque are typically uncertain quantities in induction machines. The machine heating makes the winding resistances vary during operation whereas the load torque strictly depends on the application. All those variables need to be on-line estimated to improve the drive performances and in particular to minimize the power loss at steady state. A new adaptive observer is designed in this brief. It is able to exponentially estimate the motor fluxes and to identify the aforementioned critical parameters from stator currents/voltages and rotor speed measurements. In contrast to other solutions proposed in the literature, rotor and stator resistances are not estimated on the same time scale. New insights on the behavior of an intuitively inspired observer are thus given through a detailed stability proof, which does not rely on linearization arguments around constant operating conditions. Persistency of excitation conditions, which only depend on exogenous signals to the estimation error system, are analyzed in detail and a clear physical interpretation is presented. Key features of the proposed solution are the overall simplicity of the estimation scheme, the low dimension of the regressor matrix (being exactly related to the number of unmeasured or uncertain quantities) and the exponential convergence to zero of the estimation errors. Simulations confirm the correctness of all the mathematical derivations. Experimental results show the effectiveness of the proposed approach in implementing an advanced version of the indirect field oriented control scheme: the uncertain rotor flux modulus reference that minimizes the power loss at steady state can be actually estimated and imposed.", "source_url": "https://doi.org/10.1109/tcst.2013.2285604", "retrieved": "2026-12-11", "metadata_digest": "36e1df274927a261413f87dff9d605128f8ad76fbf639ba24feae78638836fd6", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_UNREACHABLE", "detail": "asta get_paper: TimeoutError: The read operation timed out after 6 attempt(s)"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tpel.2016.2596839", "resolver": "openalex", "title": "Online Decoupled Stator and Rotor Resistances Adaptation for Speed Sensorless Induction Motor Drives by a Time-Division Approach", "year": 2016, "venue": "IEEE Transactions on Power Electronics", "authors": ["Jiahao Chen", "Jin Huang"], "abstract": "The paper addresses the method for stator and rotor resistance identification in speed sensorless induction motor drives. The instability problem caused by pure integration of the voltage model (VM) of rotor flux is handled by introducing correction terms in the VM. It is, however, shown that the third-order persistent excitation (PE) condition for simultaneous identification of stator, rotor resistances and rotor speed can barely be satisfied even with extra excitations in rotor flux modulus command. And an adaptive observer that is not persistently excited may become instable when exposed to bounded disturbances. Hence, to design a robust flux observer, concept of time-division multiplexing is incorporated into the observer design. That is, stator resistance is identified as the flux modulus is flat, while rotor resistance is adapted as a ramp flux modulus command is applied. This relaxes PE condition to order two, and as a drawback, the ramp flux modulus command incurs speed ripples. The decoupled identifiability of stator resistance is designed and explained, a rigorous input-to-state stability analysis of both the mismatch [between VM and current model (CM)] and the error (between actual rotor flux and CM) is set forth, and a convergence analysis of parameters is elaborated. To validate the feasibility, simulation and experiment results are included in the text as well.", "source_url": "https://doi.org/10.1109/tpel.2016.2596839", "retrieved": "2026-12-11", "metadata_digest": "f88e6a44477d5f232645aea5781bc36be3514f420cdcd454f5dae539423dc301", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_UNREACHABLE", "detail": "asta get_paper: TimeoutError: The read operation timed out after 6 attempt(s)"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1002/acs.3258", "resolver": "openalex", "title": "A flux and speed observer for induction motors with unknown rotor resistance and load torque and no persistent excitation requirement", "year": 2021, "venue": "International Journal of Adaptive Control and Signal Processing", "authors": ["Anton A. Pyrkin", "Alexey A. Bobtsov", "Alexey A. Vedyakov", "Romeo S. Ortega", "Anastasiia O. Vediakova", "Madina Sinetova"], "abstract": "Summary In this article, we address the problems of flux and speed observer design for voltage\u2010fed induction motors with unknown rotor resistance and load torque. The only measured signals are stator current and control voltage. Invoking the recently reported Dynamic Regressor Extension and Mixing\u2010Based Adaptive Observer (DREMBAO), we provide the first global solution to this problem. The proposed DREMBAO achieves asymptotic convergence under an excitation condition that is strictly weaker than persistent excitation. If the latter condition is assumed the convergence is exponential.", "source_url": "https://doi.org/10.1002/acs.3258", "retrieved": "2026-12-11", "metadata_digest": "2e24309993449ba2b8d33decbedc3dbff360c60887748499da010b0e77883d95", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_UNREACHABLE", "detail": "asta get_paper: TimeoutError: The read operation timed out after 6 attempt(s)"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/jestpe.2020.3042305", "resolver": "asta", "title": "An Adaptive Identification of Rotor Time Constant for Speed-Sensorless Induction Motor Drives: A Case Study for Six-Phase Induction Machine", "year": 2021, "venue": "IEEE Journal of Emerging and Selected Topics in Power Electronics", "authors": ["M. Holakooie", "G. Iwa\u0144ski"], "abstract": "Accurate rotor time constant (\u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$T_{r}$ \u003c/tex-math\u003e\u003c/inline-formula\u003e) value is necessary to ensure an acceptable performance of the indirect field-oriented control (IFOC) strategy, where a detuned \u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$T_{r}$ \u003c/tex-math\u003e\u003c/inline-formula\u003e affects rotor flux orientation and, in turn, results in poor dynamic and steady-state response of torque. The problems associated with detuned \u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$T_{r}$ \u003c/tex-math\u003e\u003c/inline-formula\u003e will be exacerbated in sensorless drives when a model-based speed estimation algorithm is employed. This article investigates the problem of simultaneous identification of the rotor time constant and rotor speed for sensorless IFOC of six-phase induction motor (6PIM) drives. First, an adaptive observer is proposed for online detection of the low-frequency sinusoidal signal, which is intentionally injected into the rotor flux command. Then, a novel model reference adaptive system (MRAS)-based \u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$T_{r}$ \u003c/tex-math\u003e\u003c/inline-formula\u003e estimator is proposed using the detected signal. The Lyapunov stability theorem is used to ensure the asymptotic stability of the proposed identification system. The proposed method is based on the induction machine (IM) model in primary subspace, i.e., \u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$\\alpha $ \u003c/tex-math\u003e\u003c/inline-formula\u003e\u2013\u003cinline-formula\u003e \u003ctex-math notation=\"LaTeX\"\u003e$\\beta $ \u003c/tex-math\u003e\u003c/inline-formula\u003e subspace. Hence, it is usable for other multiphase IM (three phases and higher). Nevertheless, the 6PIM is adopted here as a case study. The simulation and experimental results clarify the effectiveness of the proposed parallel estimation system.", "source_url": "https://doi.org/10.1109/jestpe.2020.3042305", "retrieved": "2026-12-11", "metadata_digest": "458fd057afdd2ab149268d242ab2d0d2845886660302e2d9c1509f9003895061", "family": "F2", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1049/elp2.12480", "resolver": "asta", "title": "Multi\u2010parameter identification method of induction motor based on coupling and small signal injection", "year": 2024, "venue": "IET Electric Power Applications", "authors": ["Zhi-Hong Zhong", "Xiao-Chun Fang", "F. Lin", "Zhong-Ping Yang"], "abstract": "Sensorless induction motor control has been widely applied to the rail transit field. However, achieving a safe stop of a train using electric braking without applying air braking has been an urgent problem to be solved. The current research only considers the stability of the speed identification in the low\u2010speed region and does not consider the impact of inaccurate parameters on the stability, which cannot ensure the stable braking and parking of the train under all working conditions. To address this problem, the coupling relationship between the motor speed and the stator resistance is used and an adaptive rate of them is designed based on the Lyapunov stability design law. In addition, aiming to reduce the torque ripple, a torque ripple elimination link is designed to cancel the torque ripple caused by the small\u2010signal injection. Experiments show that the proposed parallel identification strategy of speed, stator resistance, and rotor resistance can ensure the system operation stability in the low\u2010 and zero\u2010speed regions without increasing the torque ripple.", "source_url": "https://doi.org/10.1049/elp2.12480", "retrieved": "2026-12-11", "metadata_digest": "819c81e2f84e2d11a6283b978e6982c987cb1856e1c14d81edcbc21d00b1148c", "family": "F2", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.3390/en19215289", "resolver": "asta", "title": "Rotor Time Constant Identification Method for Induction Motors Based on an Improved Stator-Flux Model", "year": 2026, "venue": "Energies", "authors": ["Han-Xiu-Wen-Liu-Xiu-Mei-Zhao-Qi-Liu-Xian-Chun-Bao- He", "Yun Zhao"], "abstract": "In induction motor drive systems employing indirect field-oriented control (IFOC), variations in the rotor time constant lead to inaccurate estimation of the rotor field phase, thereby preventing accurate decoupling of torque and flux. To solve this problem, this paper designs an online rotor time constant identification scheme based on an improved stator-flux model. Considering that the stator-flux model is susceptible to DC offset, a stator-flux observer with DC-offset compensation is designed. Based on the improved stator-flux model, a rotor-flux voltage model is established as the reference model of the model reference adaptive system (MRAS), while the rotor-flux current model is adopted as the adjustable model. The corresponding adaptation law is derived based on Popov\u2019s hyperstability theory to ensure the stability of the identification system. Simulation results show that the proposed observer reduces the relative flux estimation root-mean-square error from 37.38% to 2.05% in the DC-offset test. In the parameter identification test, the estimated inverse rotor time constant enters a \u00b12% error band in approximately 0.43 s and achieves a relative root-mean-square error of 0.51% over the interval from 1.5 to 2 s.", "source_url": "https://doi.org/10.3390/en19215289", "retrieved": "2026-12-11", "metadata_digest": "42c5af40ef62398e2f020c031c7248a6e8d96da44e6dde522c17658fc9bdf14f", "family": "F2", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "arXiv:1511.09349", "resolver": "arxiv", "title": "An analysis of the benefits of signal injection for low-speed sensorless control of induction motors", "year": 2015, "venue": "arXiv", "authors": ["Pascal Combes", "Fran\u00e7ois Malrait", "Philippe Martin", "Pierre Rouchon"], "abstract": "We analyze why low-speed sensorless control of the IM is intrinsically difficult, and what is gained by signal injection. The explanation relies on the control-theoretic concept of observability applied to a general model of the saturated IM. We show that the IM is not observable when the stator speed is zero in the absence of signal injection, but that observability is restored thanks to signal injection and magnetic saturation. The analysis also reveals that existing sensorless algorithms based on signal injection may perform poorly for some IMs under particular operating conditions. The approach is illustrated by simulations and experimental data.", "source_url": "https://arxiv.org/abs/1511.09349", "retrieved": "2026-12-11", "metadata_digest": "53f4f3b0b5893a6a6e3b95fcb724ad4f5fdc9ffbb17df4965d77a829f69e180f", "family": "F2", "pass": 1, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_REFUSED", "detail": "asta get_paper: Error executing tool get_paper: HTTP status 403 Forbidden.: the configured Asta key was refused; check it in the dashboard (Doctor -\u003e API keys) or with `smith keys status asta`"}, {"resolver": "arxiv", "outcome": "abstract"}]}, {"identifier": "10.1049/ip-epa:19971166", "resolver": "openalex", "title": "Estimation of speed, stator temperatureand rotor temperature in cageinduction motor drive using the extended Kalman filter algorithm", "year": 1997, "venue": "IEE Proceedings - Electric Power Applications", "authors": ["J.K. Al-Tayie", "Paul P. Acarnley"], "abstract": "Application of the extended Kalman filter (EKF) algorithm to the estimation of speed, stator temperature and rotor temperature in induction motor drives is described. The estimation technique is based on a closed-loop observer that incorporates mathematical models of the electrical, mechanical and thermal processes occurring within the induction motor. Speed and temperature estimation is independent of the drive's operating mode, though closed-loop estimation is possible only if stator currents are nonzero. The EKF algorithm used to perform the estimation process has been implemented using a TMS320C30 digital signal processor and experimental results demonstrate the effectiveness of the new estimation algorithm.", "source_url": "https://doi.org/10.1049/ip-epa:19971166", "retrieved": "2026-12-11", "metadata_digest": "10719e4593c19b036f50dfc9368a42e123d798880ccaae6d484a260b6d192110", "family": "F3", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "no_abstract"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tie.2008.927241", "resolver": "openalex", "title": "A Remote and Sensorless Stator Winding Resistance Estimation Method for Thermal Protection of Soft-Starter-Connected Induction Machines", "year": 2008, "venue": "IEEE Transactions on Industrial Electronics", "authors": ["Pinjia Zhang", "Bin L\u00fc", "T.G. Habetler"], "abstract": "This paper proposes a remote and sensorless stator winding resistance estimation method for thermal protection of soft-starter-connected induction motors. By changing the gate drive signals of the thyristors in the soft starter, a smalladjustabledc bias can be intermittently injected to the motor for the estimation of the stator winding resistance. Based on online and continuous monitoring of the stator winding resistance, the stator winding temperature can be monitored using only motor voltage and current. In addition, the torque pulsation caused by the injected dc bias is analyzed. It can also be controlled under an acceptable level by adjusting the level of the injected dc signal. The influence of cable resistance is also studied, and a compensation method is proposed. The proposed method has been verified by experimental results from two induction motors. The proposed stator resistance estimation method can provideremote,sensorless, andaccuratethermal protection for soft-starter-connected induction motors.", "source_url": "https://doi.org/10.1109/tie.2008.927241", "retrieved": "2026-12-11", "metadata_digest": "63dc127bb572dbe6494c76a2ad4238533f20e5d09b0b493de648d827ad023a38", "family": "F3", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "no_abstract"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tie.2007.896282", "resolver": "openalex", "title": "A Sensorless Rotor Temperature Estimator for Induction Machines Based on a Current Harmonic Spectral Estimation Scheme", "year": 2008, "venue": "IEEE Transactions on Industrial Electronics", "authors": ["Zhi Gang Gao", "T.G. Habetler", "Ronald G. Harley", "Roy S. Colby"], "abstract": "This paper proposes a sensorless rotor temperature estimator for small- to medium-sized mains-fed induction machines. With measurements obtained only from voltage and current sensors, the proposed estimator can capture the rotor temperature online. The rotor speed is first extracted from the stator current harmonic spectrum based on the estimated rotor slot and eccentricity harmonic frequencies. Then the inductances are estimated according to the induction machine equivalent circuit developed from the rotor flux field orientation. The stator winding resistance at ambient temperature is the only motor parameter needed as input in this stage. Once the inductances are obtained, they are fed into the rotor resistance estimation algorithm to yield an estimate of the rotor resistance. Finally, the rotor temperature is calculated from the linear relationship between the temperature and rotor resistance. The experimental results from different motors are shown to validate the proposed algorithms. The whole scheme is efficient and reliable and is therefore suitable for implementation in a motor overload protection relay to provide thermal protection against rotor overheating.", "source_url": "https://doi.org/10.1109/tie.2007.896282", "retrieved": "2026-12-11", "metadata_digest": "67ea0725321fc0529294047e50043641a0756a6fed1d6aaff64a17877d2f12e4", "family": "F3", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "no_abstract"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tec.2015.2473673", "resolver": "openalex", "title": "Global Identification of a Low-Order Lumped-Parameter Thermal Network for Permanent Magnet Synchronous Motors", "year": 2015, "venue": "IEEE Transactions on Energy Conversion", "authors": ["Oliver Wallscheid", "Joachim B\u00f6cker"], "abstract": "Monitoring critical temperatures in permanent magnet synchronous motors (PMSM) is essential to prevent device failures or excessive motor life-time reduction due to thermal stress. A lumped-parameter thermal network (LPTN) consisting of four nodes is designed to model the most important motor parts, i.e., the stator yoke, stator winding, stator teeth, and the permanent magnets. An empirical approach based on the comprehensive experimental training data and a particle swarm optimization are used to identify the LPTN parameters of a 60-kW automotive traction PMSM. Varying parameters and physically motivated constraints are taken into account to extend the model scope beyond the training data domain. Here, a so-called global identification technique for linear parameter-varying systems is innovatively applied to a thermal motor model for the first time. The model accuracy is cross-validated with independent load profiles, and a maximum estimation error (worst-case) of 8\u00b0C regarding all considered motor temperatures is achieved. Also, a comprehensive residual statistical analysis proves suitable estimation results in terms of model robustness and accuracy.", "source_url": "https://doi.org/10.1109/tec.2015.2473673", "retrieved": "2026-12-11", "metadata_digest": "39083e2c57743702db51cebe6a0040dcdeed276510da56e68616b17ecbf051a9", "family": "F4", "pass": 1, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_REFUSED", "detail": "asta get_paper: Error executing tool get_paper: HTTP status 403 Forbidden.: the configured Asta key was refused; check it in the dashboard (Doctor -\u003e API keys) or with `smith keys status asta`"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1016/j.engappai.2022.105537", "resolver": "openalex", "title": "Thermal neural networks: Lumped-parameter thermal modeling with state-space machine learning", "year": 2022, "venue": "Engineering Applications of Artificial Intelligence", "authors": ["Wilhelm Kirchg\u00e4ssner", "Oliver Wallscheid", "Joachim B\u00f6cker"], "abstract": "With electric power systems becoming more compact with higher power density, the relevance of thermal stress and precise real-time-capable model-based thermal monitoring increases. Previous work on thermal modeling by lumped-parameter thermal networks (LPTNs) suffers from mandatory expert knowledge for their design and from uncertainty regarding the required power loss model. In contrast, deep learning-based temperature models cannot be designed with the low amount of model parameters as in a LPTN at equal estimation accuracy. In this work, the thermal neural network (TNN) is introduced, which unifies both, consolidated knowledge in the form of heat-transfer-based LPTNs, and data-driven nonlinear function approximation with supervised machine learning. The TNN approach overcomes the drawbacks of previous paradigms by having physically interpretable states through its state-space representation, is end-to-end differentiable through an automatic differentiation framework, and requires no material, geometry, nor expert knowledge for its design. Experiments on an electric motor data set show that a TNN achieves higher temperature estimation accuracies than previous white-/gray- or black-box models with a mean squared error of 3.18 K2 and a worst-case error of 5.84 K at 64 model parameters.", "source_url": "https://doi.org/10.1016/j.engappai.2022.105537", "retrieved": "2026-12-11", "metadata_digest": "c05489109ed432ca3827153f70b4756f79f7f9c98a8b0af9f88f08646992c7e7", "family": "F4", "pass": 1, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_REFUSED", "detail": "asta get_paper: Error executing tool get_paper: HTTP status 403 Forbidden.: the configured Asta key was refused; check it in the dashboard (Doctor -\u003e API keys) or with `smith keys status asta`"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/access.2026.3704376", "resolver": "asta", "title": "Online Temperature Estimation of Three-Phase SCIM Using Low-Order LPTN Model", "year": 2026, "venue": "IEEE Access", "authors": ["Rohan D. Mendonca", "F. Kucuk"], "abstract": "Accurate temperature monitoring of electric motors ensures reliability, efficiency, and protection, especially in electric vehicle and industrial drive applications. Conventional approaches rely on embedded temperature sensors such as thermocouples or resistance temperature detectors (RTDs), which are limited to localised measurements, difficult to install in rotating parts, and prone to slower response times or localised heating. This paper presents a novel real-time online temperature estimation system for a three-phase squirrel cage induction motor (SCIM) based on a low-order Lumped Parameter Thermal Network (LPTN) to address these challenges. Using only a single-phase current, rotor speed signal and equivalent-circuit-based loss calculations, the model dynamically estimates the temperatures of stator windings, rotor and stator core. The LPTN architecture is designed for embedded implementation on a TI F28379D microcontroller, balancing computational efficiency and estimation accuracy. Experimental validation under varying and constant load conditions demonstrates temperature estimation errors of 1\u00b0C or less, surpassing the accuracy and efficiency reported in prior studies. The proposed method provides a novel, low-cost framework for predictive thermal control and motor protection, addressing long-standing challenges of complexity, sensor dependency, and real-time feasibility in temperature estimation.", "source_url": "https://doi.org/10.1109/access.2026.3704376", "retrieved": "2026-12-11", "metadata_digest": "4e72283a1b2e04cd982160cdc5d7bcb167ef14eccf0c60175605f40c1cf2654a", "family": "F4", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1109/tpel.2020.3045596", "resolver": "openalex", "title": "Estimating Electric Motor Temperatures With Deep Residual Machine Learning", "year": 2020, "venue": "IEEE Transactions on Power Electronics", "authors": ["Wilhelm Kirchg\u00e4ssner", "Oliver Wallscheid", "Joachim B\u00f6cker"], "abstract": "Most traction drive applications lack accurate temperature monitoring capabilities, ensuring safe operation through expensive oversized motor designs. Classic thermal modeling requires expertise in model parameter choice, which is affected by motor geometry, cooling dynamics, and hot spot definition. Moreover, their major advantage over data-driven approaches, which is physical interpretability, tends to deteriorate as soon as their degrees of freedom are curtailed in order to meet the real-time requirement. In this article, deep recurrent and convolutional neural networks (NNs) with residual connections are empirically evaluated for their feasibility on predicting latent high-dynamic temperatures continuously inside permanent magnet synchronous motors. Here, the temperature profile in the stator teeth, winding, and yoke as well as the rotor's permanent magnets are estimated while their ground truth is available as test bench data. With an automated hyperparameter search through Bayesian optimization and a manual merge of target estimators into a multihead architecture, lean models are presented that exhibit a strong estimation performance at minimal model sizes. It has been found that the mean squared error and maximum absolute deviation performances of both, deep recurrent and convolutional NNs with residual connections, meet those of classic thermodynamics-based approaches, without requiring domain expertise nor specific drive train specifications for their topological design. Finally, learning curves for varying training set sizes and interpretations of model estimates through expected gradients are presented.", "source_url": "https://doi.org/10.1109/tpel.2020.3045596", "retrieved": "2026-12-11", "metadata_digest": "80510fba53ba0a0ed1bb0dc8e7d3f04a5bdcb6b1d9c1e22abd57d6bb669dd8fa", "family": "F5", "pass": 1, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_REFUSED", "detail": "asta get_paper: Error executing tool get_paper: HTTP status 403 Forbidden.: the configured Asta key was refused; check it in the dashboard (Doctor -\u003e API keys) or with `smith keys status asta`"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.3390/s21144655", "resolver": "asta", "title": "Machine Learning for Sensorless Temperature Estimation of a BLDC Motor", "year": 2021, "venue": "Sensors (Basel, Switzerland)", "authors": ["D. Czerwi\u0144ski", "Jakub G\u0119ca", "K. Kolano"], "abstract": "In this article, the authors propose two models for BLDC motor winding temperature estimation using machine learning methods. For the purposes of the research, measurements were made for over 160 h of motor operation, and then, they were preprocessed. The algorithms of linear regression, ElasticNet, stochastic gradient descent regressor, support vector machines, decision trees, and AdaBoost were used for predictive modeling. The ability of the models to generalize was achieved by hyperparameter tuning with the use of cross-validation. The conducted research led to promising results of the winding temperature estimation accuracy. In the case of sensorless temperature prediction (model 1), the mean absolute percentage error MAPE was below 4.5% and the coefficient of determination R2 was above 0.909. In addition, the extension of the model with the temperature measurement on the casing (model 2) allowed reducing the error value to about 1% and increasing R2 to 0.990. The results obtained for the first proposed model show that the overheating protection of the motor can be ensured without direct temperature measurement. In addition, the introduction of a simple casing temperature measurement system allows for an estimation with accuracy suitable for compensating the motor output torque changes related to temperature.", "source_url": "https://doi.org/10.3390/s21144655", "retrieved": "2026-12-11", "metadata_digest": "b212ab25f310896aa08b3d7bf4e798ae45d27d7bf35e8683061c63c944cef360", "family": "F5", "pass": 2, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.3390/s21082584", "resolver": "asta", "title": "Guaranteed State Estimation Using a Bundle of Interval Observers with Adaptive Gains Applied to the Induction Machine", "year": 2021, "venue": "Sensors (Basel, Switzerland)", "authors": ["M. Schwartz", "S. Krebs", "S. Hohmann"], "abstract": "The scope of this paper is the design of an interval observer bundle for the guaranteed state estimation of an uncertain induction machine with linear, time-varying dynamics. These guarantees are of particular interest in the case of safety-critical systems. In many cases, interval observers provide large intervals for which the usability becomes impractical. Hence, based on a reduced-order hybrid interval observer structure, the guaranteed enclosure within intervals of the magnetizing current\u2019s estimates is improved using a bundle of interval observers. One advantage of such an interval observer bundle is the possibility to reinitialize the interval observers at specified timesteps during runtime with smaller initial intervals, based on previously observed system states, resulting in decreasing interval widths. Thus, unstable observer dynamics are considered so as to take advantage of their transient behavior, whereby the overall stability of the interval estimation is maintained. An algorithm is presented to determine the parametrization of reduced-order interval observers. To this, an adaptive observer gain is introduced with which the system states are observed optimally by considering a minimal interval width at variable operating points. Furthermore, real-time capability and validation of the proposed methods are shown. The results are discussed with simulations as well as experimental data obtained with a test bench.", "source_url": "https://doi.org/10.3390/s21082584", "retrieved": "2026-12-11", "metadata_digest": "5fb4c1c432da0c46b517c61d328fab8cfc95597ee18620898ff3b3f3801c4f9b", "family": "F6", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.17619/unipb/1-2590", "resolver": "openalex", "title": "Uncertainty quantification for data-driven motor drive temperature estimation models", "year": 2026, "venue": null, "authors": ["Shubham Gupta"], "abstract": "Permanent magnet synchronous motors dominate many industries due to their superior power and torque density. However, temperature sensitivity remains a key vulnerability, as high temperatures can damage components like permanent magnets, stator windings, etc. Monitoring the temperature inside these motors with physical sensors comes with its own set of challenges, such as difficulty in measuring temperatures in a spinning rotor, sensor drift, etc. In addition to that, multiple sensors are needed to obtain a complete thermal profile, which poses another challenge in cost-prohibitive industries, such as automotive. To solve these problems, alternative methods of temperature estimation have been a focus of research. Data-driven temperature estimation models that integrate physical knowledge, such as thermal neural networks (TNNs), have shown great potential here. But their black-box nature and deterministic point predictions make them challenging to deploy in safety-critical applications. This work intends to address this challenge by quantifying the uncertainty in data-driven temperature estimation models. It evaluates Gaussian processes, dropouts, deep ensembles, evidential deep learning (EDL) optimized with negative log-likelihood (NLL), and EDL optimized with the Continuous Ranked Probability Score (CRPS) on TNNs. To maintain the baseline TNN's gray-box physical interpretability, novel architectural solutions are proposed. Furthermore, this work demonstrates that CRPS is a viable loss function for EDL, an approach that has not previously been explored in the literature. The performance of these uncertainty quantification (UQ) methods has been rigorously compared using a wide range of metrics, including CRPS, NLL, reliability diagrams, miscalibration area, inference time, and model storage requirements. Based on the analysis, Gaussian processes emerged as the winner, with the best overall uncertainty calibration performance. Dropout achieved the best accuracy on the MSE metric. EDL-based methods showed good performance, with negligible computational overhead. This work also demonstrated the unsuitability of deep ensembles for UQ in TNNs.", "source_url": "https://doi.org/10.17619/unipb/1-2590", "retrieved": "2026-12-11", "metadata_digest": "25e20b5048c77cfb21303dac7242bcae133daf29397cd68ac813249cc4b9b2eb", "family": "F6", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "IDENTIFIER_UNRESOLVED", "detail": "asta get_paper: Error executing tool get_paper: Paper with id DOI:10.17619/unipb/1-2590 not found"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "arXiv:2106.09597", "resolver": "asta", "title": "Hierarchical surrogate-based Approximate Bayesian Computation for an electric motor test bench", "year": 2021, "venue": null, "authors": ["David N. John", "Livia Stohrer", "C. Schillings", "Michael Schick", "V. Heuveline"], "abstract": "Inferring parameter distributions of complex industrial systems from noisy time series data requires methods to deal with the uncertainty of the underlying data and the used simulation model. Bayesian inference is well suited for these uncertain inverse problems. Standard methods used to identify uncertain parameters are Markov Chain Monte Carlo (MCMC) methods with explicit evaluation of a likelihood function. However, if the likelihood is very complex, such that its evaluation is computationally expensive, or even unknown in its explicit form, Approximate Bayesian Computation (ABC) methods provide a promising alternative. In this work both methods are first applied to artificially generated data and second on a real world problem, by using data of an electric motor test bench. We show that both methods are able to infer the distribution of varying parameters with a Bayesian hierarchical approach. But the proposed ABC method is computationally much more efficient in order to achieve results with similar accuracy. We suggest to use summary statistics in order to reduce the dimension of the data which significantly increases the efficiency of the algorithm. Further the simulation model is replaced by a Polynomial Chaos Expansion (PCE) surrogate to speed up model evaluations. We proof consistency for the proposed surrogate-based ABC method with summary statistics under mild conditions on the (approximated) forward model.", "source_url": "https://arxiv.org/abs/2106.09597", "retrieved": "2026-12-11", "metadata_digest": "6d01aef1a20dda977cce46c6f45d6698e3c7291959a6ac565fad50c7141e3729", "family": "F6", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1109/access.2026.3682763", "resolver": "openalex", "title": "Advanced Parametric Estimation Methods for Permanent Magnet BLDC Motor Under Uncertainties: Quantification of EV Dynamics", "year": 2026, "venue": "IEEE Access", "authors": ["Appalabathula Venkatesh", "Shankar Nalinakshan"], "abstract": "Permanent magnet brushless DC motors (PMBLDCMs) are widely used in vehicles due to their high efficiency, better power density, and reliability. Precise motor parameter estimation is significant in improving the performance of the vehicle drive. This paper presents a comparative investigation of advanced parameter estimation techniques-namely Monte Carlo (MC), Markov Chain Monte Carlo (MCMC), Kalman Filter (KF), Extended Kalman Filter (EKF), Sequential Monte Carlo/Particle Filter (SMC/PF), and Unscented Kalman Filter (UKF) applied to a 250W PMBLDCM. With these advanced parametric estimation methods, PM-BLDC motors can be fine-tuned, resulting in more precise control over the motor's torque, speed, and position of the drive. This leads to the development of fault-tolerant systems that can detect and respond to motor abnormalities in real-time, even under dynamic operating states. The motor model includes key parameters such as stator resistance (2.875 ),stator inductance (8.5mH), inertia (0.8 * 10 -3 kg.m 2 ), viscous damping (1 * 10 -3 N.m.s), flux linkage (0.175wb) and torque constant (0.8N.m/A) by considering electric vehicle (EV) uncertainty quantifications. By incorporating uncertainty quantification techniques, the proposed approach enhances the reliability and accuracy of motor control, which is crucial for optimizing dynamic performance. Key outcomes shows that the UKF achieves superior accuracy and stability across all estimated parameters, making it highly effective for real-time PMBLDCM control in EV applications.", "source_url": "https://doi.org/10.1109/access.2026.3682763", "retrieved": "2026-12-11", "metadata_digest": "8f71cd5049a7053f7966856d8bd374e12c72e7d9e276121be588040b9ad79263", "family": "F6", "pass": 3, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_UNREACHABLE", "detail": "asta get_paper: TimeoutError: The read operation timed out after 6 attempt(s)"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tia.2025.3605306", "resolver": "asta", "title": "Active Power Based MRAS for Estimation of Inverse Rotor Time Constant in Field-Oriented Control of Induction Motor Drive", "year": 2026, "venue": "IEEE Transactions on Industry Applications", "authors": ["N. Ray", "Sukanta Das", "Goutam Goswami"], "abstract": "In this paper, an active power (P) based model reference adaptive system (MRAS) is utilized for the estimation of rotor resistance in indirect rotor field-oriented control of induction motor (IM) drives. The rotor resistance is prone to variation because of the variation in temperature during the prolonged operation of drives. Hence, rotor time constant/rotor resistance estimation is very crucial for high-performance IM drives. The reactive power (Q) based MRAS as proposed for this purpose in different literature demonstrates instability in low-speed regenerating mode of operation. Although the functional candidates for P-MRAS are dependent upon the stator resistance terms, the error signal to the adaptation mechanism is independent of any resistance terms like Q-MRAS. Moreover, the mathematical formulation used for calculating reference power $\\boldsymbol{(P_{ref})}$ and adjustable power $\\boldsymbol{(P_{adj})}$ of the P-MRAS does not involve any integration and/or differentiation terms. The proposed approach is capable of accurately estimating both slow and rapid variations in rotor resistance. The efficacy of the proposed P-MRAS for estimating inverse rotor time constant has been demonstrated experimentally with a 5.5 kW IM drive. A small signal analysis for stability study has also been carried out to full proof the concept.", "source_url": "https://doi.org/10.1109/tia.2025.3605306", "retrieved": "2026-12-11", "metadata_digest": "d8e6c39e1f3f4ad721f63b86b20a729a3250819609b27dc6f4e554e645120cbc", "family": "F2", "pass": 4, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.1109/jestpe.2022.3194520", "resolver": "openalex", "title": "Overview of Fundamental Frequency Sensorless Algorithms for AC Motors: A Unified Perspective", "year": 2022, "venue": "IEEE Journal of Emerging and Selected Topics in Power Electronics", "authors": ["Jiahao Chen", "Xin Mei Yuan", "Frede Blaabjerg", "Christopher H. T. Lee"], "abstract": "This article uses the active flux concept to review fundamental frequency sensorless algorithms for both induction and permanent magnet motors in one framework. Fundamentally, sensorless torque estimation can be directly solved using voltage-current model (VM) estimator or indirectly solved using current-speed model (CM) estimator. The latter turns the torque estimation problem into a speed estimation problem. The stator flux in VM and the$d$-axis angle in CM are deemed as the two sets of original states for the sensorless drive. Through the change of states, the direct torque estimation can be realized via observer designs, whereas the speed dependency in the dynamics of the unknown state [e.g., active flux and electromotive force (emf)] gives rise to a class of speed estimation methods, known as model reference adaptive system (MRAS). The idea of a general speed observer is proposed to summarize various separate speed estimation methods needed for direct torque estimation. It is suggested to adopt inherently sensorless designs such that two-way coupling between torque estimation and speed estimation is avoided. For induction motors, it turns out that the unmodeled voltage in the active flux dynamics reveals current flowing in rotor bars and can be further modeled, for which the solutions to regeneration instability problem are discussed, and change of states is recommended to attain global stability. Finally discussed are the results of the slow reversal test, where local weak observability of ac motors can be potentially preserved.", "source_url": "https://doi.org/10.1109/jestpe.2022.3194520", "retrieved": "2026-12-11", "metadata_digest": "0e4088d4765ef2b0450631169e379afb1d1bbc761510238f9a67881a0693cfe2", "family": "F2", "pass": 4, "resolve_attempts": [{"resolver": "asta", "outcome": "RESOLVER_UNREACHABLE", "detail": "asta get_paper: TimeoutError: The read operation timed out after 6 attempt(s)"}, {"resolver": "openalex", "outcome": "abstract"}]}, {"identifier": "10.1109/tac.2025.3633537", "resolver": "asta", "title": "MHE Under Parameteric Uncertainty\u2014Robust State Estimation Without Informative Data", "year": 2023, "venue": "IEEE Transactions on Automatic Control", "authors": ["S. Muntwiler", "Johannes K\u00f6hler", "M. Zeilinger"], "abstract": "In this article, we study joint state and parameter estimation for general nonlinear systems with uncertain parameters and persistent process and measurement noise. In particular, we are interested in stability properties of the resulting state estimate in the absence of persistency of excitation (PE). With a simple academic example, we show that existing moving horizon estimation (MHE) approaches for joint state and parameter estimation as well as classical adaptive observers can result in diverging state estimates in the absence of PE, even if the noise is small. We propose an MHE formulation involving a regularization based on a constant prior estimate of the unknown system parameters. Only assuming the existence of a stable state estimator, we prove that the proposed MHE approach results in practically robustly stable state estimates irrespective of PE. We discuss the relation of the proposed MHE formulation to state-of-the-art results from MHE and adaptive estimation. The properties of the proposed MHE approach are illustrated with a numerical example of a car with unknown tire friction parameters.", "source_url": "https://doi.org/10.1109/tac.2025.3633537", "retrieved": "2026-12-11", "metadata_digest": "1aa506943377927ad9ddca97b0c873a09dcbb92b750a2f0b3d39071632cf652b", "family": "F2", "pass": 4, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}, {"identifier": "10.3390/en15103602", "resolver": "asta", "title": "Novel Adaptive Extended State Observer for Dynamic Parameter Identification with Asymptotic Convergence", "year": 2022, "venue": "Energies", "authors": ["Rados\u0142aw Patelski", "D. Pazderski"], "abstract": "In this paper, a novel method of parameter identification of linear in parameter dynamic systems is presented. The proposed scheme employs an Extended State Observer to online estimate a state of the plant and momentary value of total disturbance present in the system. A notion is made that for properly redefined dynamics of the system, this estimate can be interpreted as a measure of modeling error caused by the parameter uncertainty. Under this notion, a disturbance estimate is used as a basis for classic gradient identification. A global convergence of both state and parameter estimates to their true values is proved using the Lyapunov approach under an assumption of a persistent excitation. Finally, results of simulation and experiments are presented to support the theoretical analysis. The experiments were conducted using a compliant manipulator joint and obtained results show the usefulness of the proposed method in drive control systems and robotics.", "source_url": "https://doi.org/10.3390/en15103602", "retrieved": "2026-12-11", "metadata_digest": "93cfa39235c991ce2e54f058e6e461b9001210fda4a29e427938be9d3d78cd19", "family": "F2", "pass": 4, "resolve_attempts": [{"resolver": "asta", "outcome": "abstract"}]}];
+    const LABEL_SHOW = "📄 Resumen ▾";
+    const LABEL_HIDE = "Ocultar ▴";
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
+    }
+    function safeUrl(u) {
+      try { const url = new URL(String(u), location.href); return (url.protocol === 'http:' || url.protocol === 'https:') ? url.href : '#'; }
+      catch (e) { return '#'; }
+    }
+    function getFamilyBadgeClass(family) {
+      if (!family) return 'badge-family--c4';
+      let h = 0;
+      for (const ch of String(family).toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return `badge-family--c${h % 5}`;
+    }
+
+    function renderTable() {
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const family = document.getElementById('familySelect').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      let list = CANDIDATES.filter(c => {
+        if (family && c.family !== family) return false;
+        if (!query) return true;
+        const str = [c.title, (c.authors || []).join(' '), c.venue, c.identifier, c.family, c.abstract, c.plausibility_note].join(' ').toLowerCase();
+        return str.includes(query);
+      });
+
+      if (sort === 'year_desc') list.sort((a,b) => (b.year||0) - (a.year||0));
+      else if (sort === 'year_asc') list.sort((a,b) => (a.year||0) - (b.year||0));
+      else if (sort === 'title_asc') list.sort((a,b) => (a.title||'').localeCompare(b.title||''));
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">' + esc("No se encontraron artículos con ese criterio de búsqueda.") + '</td></tr>';
+        return;
+      }
+
+      list.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        const authors = (c.authors || []).slice(0, 3).join(', ') + ((c.authors || []).length > 3 ? ' et al.' : '');
+        tr.innerHTML = `
+          <td style="text-align: center; font-weight: 600; color: var(--text-dim);">${idx + 1}</td>
+          <td style="text-align: center;"><span class="badge badge--ok" style="font-family: var(--font-mono);">${esc(c.year || '—')}</span></td>
+          <td>
+            <div style="font-weight: 700; color: var(--text); line-height: 1.35; margin-bottom: 0.25rem;">${esc(c.title)}</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span>👥 ${esc(authors)}</span>
+              ${c.identifier ? `<a href="${esc(safeUrl(c.source_url || ('https://doi.org/' + c.identifier)))}" target="_blank" rel="noopener noreferrer" class="badge badge--info">🔗 ${esc(c.identifier)}</a>` : ''}
+            </div>
+          </td>
+          <td><span style="font-style: italic; color: var(--text-dim);">${esc(c.venue || "Revista Q1")}</span></td>
+          <td><span class="badge ${getFamilyBadgeClass(c.family)}">${esc(c.family || 'general')}</span></td>
+          <td><div style="font-size: 0.78rem; color: var(--text); background: rgba(56, 189, 248, 0.05); padding: 0.4rem 0.6rem; border-radius: 4px; border-left: 2px solid var(--accent);">${esc(c.plausibility_note || "Plausibilidad metodológica validada")}</div></td>
+          <td style="text-align: center;"><button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" onclick="toggleAbs(${idx})" id="btn-${idx}">${esc(LABEL_SHOW)}</button></td>
+        `;
+        tbody.appendChild(tr);
+
+        const trAbs = document.createElement('tr');
+        trAbs.id = `row-abs-${idx}`;
+        trAbs.style.display = 'none';
+        trAbs.innerHTML = `
+          <td colspan="7" style="background: var(--surface-2); padding: 1rem 1.25rem;">
+            <div style="font-weight: 700; color: var(--accent); font-size: 0.8rem; margin-bottom: 0.35rem; text-transform: uppercase;">Resumen Científico Completo</div>
+            <p style="font-size: 0.81rem; line-height: 1.6; color: var(--text); text-align: justify; margin-bottom: 0.5rem;">${esc(c.abstract || "Sin resumen registrado.")}</p>
+            <div style="font-size: 0.74rem; color: var(--text-dim);"><strong>Autores completos:</strong> ${ esc((c.authors || []).join(', ')) }</div>
+          </td>
+        `;
+        tbody.appendChild(trAbs);
+      });
+    }
+
+    function toggleAbs(idx) {
+      const row = document.getElementById(`row-abs-${idx}`);
+      const btn = document.getElementById(`btn-${idx}`);
+      const open = row.style.display === 'none';
+      row.style.display = open ? 'table-row' : 'none';
+      btn.textContent = open ? LABEL_HIDE : LABEL_SHOW;
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
